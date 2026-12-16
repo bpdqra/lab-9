@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Планировщик учебного дня</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Левая боковая панель (Sidebar) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i class="bi bi-calendar2-week"></i>
+                    </div>
+                    <div class="brand-text">
+                        <span>Планировщик</span>
+                        <span>учебного дня</span>
+                    </div>
+                </div>
+
+                <nav class="side-nav" id="sideNav">
+                    <button type="button" class="side-link active" data-view="today">
+                        <i class="bi bi-calendar-event"></i>
+                        <span>Сегодня</span>
+                    </button>
+                    <button type="button" class="side-link" data-view="week">
+                        <i class="bi bi-calendar3"></i>
+                        <span>Неделя</span>
+                    </button>
+                    <button type="button" class="side-link" data-view="tasks">
+                        <i class="bi bi-check2-square"></i>
+                        <span>Задачи</span>
+                    </button>
+                    <button type="button" class="side-link" data-view="stats">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Статистика</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-date-card">
+                <div class="date-card-icon">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div class="date-card-info">
+                    <small id="sidebarDayName">Четверг</small>
+                    <strong id="sidebarFullDate">17 декабря 2026</strong>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Основная рабочая область -->
+        <main class="main-content">
+            <!-- Шапка страницы -->
+            <header class="page-header">
+                <div class="header-left">
+                    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Меню">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div>
+                        <h1 id="pageTitle">Мой учебный день</h1>
+                        <p class="subtitle">Планируй. Отмечай. Достигай результатов!</p>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" id="openAddModalBtn">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Добавить занятие</span>
+                </button>
+            </header>
+
+            <!-- Панель фильтров и выбора даты -->
+            <section class="toolbar">
+                <div class="filter-group" id="filterGroup">
+                    <button type="button" class="filter-btn active" data-filter="all">
+                        Все (<span id="countAll">0</span>)
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="upcoming">
+                        Предстоящие (<span id="countUpcoming">0</span>)
+                    </button>
+                    <button type="button" class="filter-btn" data-filter="completed">
+                        Выполненные (<span id="countCompleted">0</span>)
+                    </button>
+                </div>
+
+                <div class="date-switcher">
+                    <button type="button" class="date-nav-btn" id="prevDayBtn" title="Предыдущий день">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <label class="date-picker-label" for="dateInput">
+                        <i class="bi bi-calendar3"></i>
+                        <span id="formattedDateText">17 декабря 2026</span>
+                        <input type="date" id="dateInput" class="hidden-date-input">
+                    </label>
+                    <button type="button" class="date-nav-btn" id="nextDayBtn" title="Следующий день">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+            <!-- Список занятий на день -->
+            <section class="schedule-section" id="scheduleSection">
+                <div class="lessons-list" id="lessonsList">
+                    <!-- Карточки занятий генерируются через JS -->
+                </div>
+
+                <!-- Пустое состояние -->
+                <div class="empty-state hidden" id="emptyState">
+                    <i class="bi bi-calendar-x"></i>
+                    <h3>На этот день занятий нет</h3>
+                    <p>Нажмите «Добавить занятие», чтобы запланировать пару или задачу.</p>
+                </div>
+            </section>
+
+            <!-- Нижний блок статистики -->
+            <section class="stats-bar" id="statsBar">
+                <div class="stat-progress-block">
+                    <div class="circular-progress" id="circularProgress">
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div>
+                        <div class="stat-label">Выполнено занятий</div>
+                        <div class="stat-main-value" id="completedRatio">0 из 0</div>
+                    </div>
+                </div>
+
+                <div class="stat-divider"></div>
+
+                <div class="stat-item">
+                    <div class="stat-icon icon-blue">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number" id="statUpcoming">0</div>
+                        <div class="stat-desc">Предстоит</div>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number" id="statCompleted">0</div>
+                        <div class="stat-desc">Выполнено</div>
+                    </div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-icon icon-gray">
+                        <i class="bi bi-clock-fill"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number" id="statHours">0 ч</div>
+                        <div class="stat-desc">Учебная нагрузка</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Модальное окно: Добавить / Редактировать занятие -->
+    <div class="modal-backdrop hidden" id="lessonModal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2 id="modalTitle">Добавить занятие</h2>
+                <button type="button" class="modal-close" id="closeModalBtn" aria-label="Закрыть">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <form id="lessonForm" novalidate>
+                <input type="hidden" id="lessonId">
+
+                <div class="form-group">
+                    <label for="lessonTitle">Название занятия <span class="req">*</span></label>
+                    <input type="text" id="lessonTitle" placeholder="Например: Математика" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="lessonDate">Дата <span class="req">*</span></label>
+                        <input type="date" id="lessonDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lessonTimeStart">Начало <span class="req">*</span></label>
+                        <input type="time" id="lessonTimeStart" value="11:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lessonTimeEnd">Окончание <span class="req">*</span></label>
+                        <input type="time" id="lessonTimeEnd" value="12:30" required>
+                    </div>
+                </div>
+
+                <div class="form-row two-cols">
+                    <div class="form-group">
+                        <label for="lessonRoom">Аудитория</label>
+                        <input type="text" id="lessonRoom" placeholder="Например: 301">
+                    </div>
+                    <div class="form-group">
+                        <label for="lessonTeacher">Преподаватель</label>
+                        <input type="text" id="lessonTeacher" placeholder="ФИО преподавателя">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="lessonDesc">Описание (необязательно)</label>
+                    <textarea id="lessonDesc" rows="3" placeholder="Тема, задание, дополнительная информация..."></textarea>
+                </div>
+
+                <!-- Блок вывода ошибок и предупреждений -->
+                <div class="form-message hidden" id="formMessage"></div>
+
+                <div class="modal-footer" id="modalFooter">
+                    <button type="button" class="btn btn-danger hidden" id="deleteLessonBtn">
+                        <i class="bi bi-trash"></i>
+                        <span>Удалить</span>
+                    </button>
+                    <div class="footer-right">
+                        <button type="button" class="btn btn-secondary" id="cancelModalBtn">Отмена</button>
+                        <button type="submit" class="btn btn-primary" id="saveLessonBtn">Добавить</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
